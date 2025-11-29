@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="icon" href="{{ url_for('static', filename='aksingh-logo.png') }}" />
+  <title>{% block title %}GST Invoice Billing{% endblock %}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 1rem;
+      }
+
+      .card {
+        background: #ffffff;
+        border-color: #000000;
+      }
+
+      .muted {
+        color: #4b5563;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      nav {
+        display: none !important;
+      }
+
+      footer {
+        display: none !important;
+      }
+    }
+
+    .flash {
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: .8rem;
+    }
+
+    .flash-success {
+      background: #065f46;
+      color: #d1fae5;
+      border: 1px solid #10b981;
+    }
+
+    .flash-error {
+      background: #7f1d1d;
+      color: #fee2e2;
+      border: 1px solid #ef4444;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0 0 .5rem;
+    }
+
+    .card {
+      background: #020617;
+      border: 1px solid #1f2937;
+      border-radius: .75rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+    }
+
+    th,
+    td {
+      padding: .4rem .35rem;
+      border-bottom: 1px solid #111827;
+      text-align: left;
+    }
+
+    th {
+      background: #111827;
+      color: #d1d5db;
+      font-weight: 500;
+    }
+
+    a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .muted {
+      font-size: .75rem;
+      color: #9ca3af;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: .4rem .75rem;
+      border-radius: .375rem;
+      border: none;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+    }
+
+    .btn-secondary:hover {
+      background: #1f2937;
+    }
+
+    .table-container {
+      overflow-x-auto;
+    }
+
+    nav {
+      background: #0f172a;
+      border-bottom: 1px solid #1f2937;
+      padding: 1rem 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    .nav-brand:hover {
+      text-decoration: none;
+      color: #0284c7;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      color: #d1d5db;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      background: #1f2937;
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    .nav-links a.active {
+      background: #1f2937;
+      color: #38bdf8;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #e5e7eb;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- NAVIGATION BAR -->
+  <nav class="no-print">
+    <div class="nav-container">
+      <a href="{{ url_for('index') }}" class="nav-brand">📋 GST Billing</a>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('list_invoices') }}" class="{% if request.endpoint == 'list_invoices' %}active{% endif %}">All Invoices</a></li>
+        <li><a href="{{ url_for('list_purchase_invoices') }}" class="{% if request.endpoint == 'list_purchase_invoices' %}active{% endif %}">Purchase</a></li>
+        <li><a href="{{ url_for('list_sale_invoices') }}" class="{% if request.endpoint == 'list_sale_invoices' %}active{% endif %}">Sale</a></li>
+        <li><a href="{{ url_for('inventory_view') }}" class="{% if request.endpoint == 'inventory_view' %}active{% endif %}">Inventory</a></li>
+        <li><a href="{{ url_for('manage_inventory_master') }}" class="{% if request.endpoint == 'manage_inventory_master' %}active{% endif %}">Inventory Master</a></li>
+        <li><a href="{{ url_for('profit_report') }}" class="{% if request.endpoint == 'profit_report' %}active{% endif %}">Profit Report</a></li>
+        <li><a href="{{ url_for('manage_suppliers') }}" class="{% if request.endpoint == 'manage_suppliers' %}active{% endif %}">Suppliers</a></li>
+        <li><a href="{{ url_for('manage_customers') }}" class="{% if request.endpoint == 'manage_customers' %}active{% endif %}">Customers</a></li>
+        <li><a href="{{ url_for('company_profile') }}" class="{% if request.endpoint == 'company_profile' %}active{% endif %}">Company</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" style="margin-bottom: 1rem;">
+      {% for category, message in messages %}
+      <div class="flash {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- FOOTER -->
+  {% include 'footer.html' %}
+</body>
+
+</html>

@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block title %}
+  {% if mode == 'purchase' %}Purchase Invoices{% elif mode == 'sale' %}Sale Invoices{% else %}All Invoices{% endif %} - GST Invoice Billing
+{% endblock %}
+
+{% block content %}
+<!-- HEADER -->
+<header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;"
+  class="no-print">
+  <div>
+    <h1>
+      {% if mode == 'purchase' %}Purchase Invoices{% elif mode == 'sale' %}Sale Invoices{% else %}All Invoices{%
+      endif %}
+    </h1>
+    <p class="muted">
+      {% if mode == 'purchase' %}Only purchase invoices from suppliers are shown.
+      {% elif mode == 'sale' %}Only sale invoices to customers are shown.
+      {% else %}All purchase and sale invoices stored in SQLite.
+      {% endif %}
+    </p>
+  </div>
+  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.25rem;">
+    <div style="display:flex; gap:0.25rem;">
+      <a href="{{ url_for('list_invoices') }}" class="btn btn-secondary">All</a>
+      <a href="{{ url_for('list_purchase_invoices') }}" class="btn btn-secondary">Purchase</a>
+      <a href="{{ url_for('list_sale_invoices') }}" class="btn btn-secondary">Sale</a>
+    </div>
+    <div style="display:flex; gap:0.25rem;">
+      <a href="{{ url_for('new_invoice', mode='purchase') }}" class="btn btn-secondary">New Purchase</a>
+      <a href="{{ url_for('new_invoice', mode='sale') }}" class="btn btn-secondary">New Sale</a>
+    </div>
+  </div>
+</header>
+
+<!-- TABLE -->
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:3rem;">#</th>
+        {% if mode != 'sale' %}<th>Supplier</th>{% endif %}
+        {% if mode != 'purchase' %}<th>Customer</th>{% endif %}
+        <th>Subtotal</th>
+        <th>GST</th>
+        <th>Total</th>
+        <th>Created At</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for invoice in invoices %}
+      <tr>
+        <td><a href="{{ url_for('invoice_detail', invoice_id=invoice['id']) }}">{{ invoice['id'] }}</a></td>
+        {% if mode != 'sale' %}<td>{{ invoice['supplier_name'] }}</td>{% endif %}
+        {% if mode != 'purchase' %}<td>{{ invoice['customer_name'] }}</td>{% endif %}
+        <td>₹{{ '%.2f'|format(invoice['subtotal']) }}</td>
+        <td>₹{{ '%.2f'|format(invoice['gst']) }}</td>
+        <td>₹{{ '%.2f'|format(invoice['total']) }}</td>
+        <td>{{ invoice['created_at']|format_datetime }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="{{ 1 + (mode != 'sale')|int + (mode != 'purchase')|int + 5 }}" class="muted">No invoices yet.
+          Create one from the home page.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

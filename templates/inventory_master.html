@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block title %}Inventory Master - GST Invoice Billing{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;" class="no-print">
+  <div>
+    <h1>Inventory Master</h1>
+    <p class="muted">Manage your product catalog. Items defined here will appear in dropdowns when creating invoices.</p>
+  </div>
+</header>
+
+<!-- Add New Item Form -->
+<div class="card">
+  <h2>Add New Item</h2>
+  <form method="post" style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:0.75rem; align-items:flex-end;">
+    <div>
+      <label for="name" style="display:block; font-size:0.8rem; color:#d1d5db; margin-bottom:0.25rem;">Item Name *</label>
+      <input type="text" id="name" name="name" required placeholder="e.g., LUX Soap" style="width:100%; background:#1f2937; border:1px solid #374151; color:#e5e7eb; padding:0.5rem; border-radius:0.375rem; font-size:0.875rem;" />
+    </div>
+    <div>
+      <label for="hsn" style="display:block; font-size:0.8rem; color:#d1d5db; margin-bottom:0.25rem;">HSN/SAC</label>
+      <input type="text" id="hsn" name="hsn" placeholder="e.g., 3004" style="width:100%; background:#1f2937; border:1px solid #374151; color:#e5e7eb; padding:0.5rem; border-radius:0.375rem; font-size:0.875rem;" />
+    </div>
+    <div>
+      <label for="unit" style="display:block; font-size:0.8rem; color:#d1d5db; margin-bottom:0.25rem;">Unit</label>
+      <input type="text" id="unit" name="unit" value="pc" placeholder="e.g., pc, kg, litre" style="width:100%; background:#1f2937; border:1px solid #374151; color:#e5e7eb; padding:0.5rem; border-radius:0.375rem; font-size:0.875rem;" />
+    </div>
+    <button type="submit" class="btn btn-primary" style="height:2.5rem;">Add Item</button>
+  </form>
+</div>
+
+<!-- Items List -->
+<div class="card">
+  <h2>Product List ({{ items|length }} items)</h2>
+  <p class="muted">Items you can use when creating purchase and sale invoices.</p>
+  
+  <div style="overflow-x:auto; margin-top:1rem;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:2rem;">#</th>
+          <th>Item Name</th>
+          <th>HSN/SAC</th>
+          <th>Unit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if items %}
+          {% for item in items %}
+          <tr>
+            <td style="padding:.4rem .35rem; border-bottom:1px solid #111827;">{{ loop.index }}</td>
+            <td style="padding:.4rem .35rem; border-bottom:1px solid #111827; font-weight:500;">{{ item['name'] }}</td>
+            <td style="padding:.4rem .35rem; border-bottom:1px solid #111827;">{{ item['hsn'] or '-' }}</td>
+            <td style="padding:.4rem .35rem; border-bottom:1px solid #111827;">{{ item['unit'] or 'pc' }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="4" style="padding:1rem; text-align:center; color:#d1d5db;">
+              No items in inventory master. Add your first item above.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
+  <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+</div>
+
+{% endblock %}

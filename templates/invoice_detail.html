@@ -1,0 +1,143 @@
+{% extends "layout.html" %}
+
+{% block title %}
+{% if invoice_type == 'purchase' %}Purchase Invoice{% elif invoice_type == 'sale' %}Sale Invoice{% else %}Invoice{% endif %} #{{ invoice["id"] }} - GST Invoice Billing
+{% endblock %}
+
+{% block content %}
+<!-- Company Details -->
+{% if company %}
+<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem;">
+  <div>
+    <h2 style="margin:0 0 .25rem; font-size:1rem; font-weight:600;">{{ company['name'] or 'Your Company' }}</h2>
+    {% if company['address'] %}
+    <div class="muted" style="white-space:pre-line;">{{ company['address'] }}</div>
+    {% endif %}
+    {% if company['contact'] %}
+    <div class="muted">Contact: {{ company['contact'] }}</div>
+    {% endif %}
+    {% if company['email'] %}
+    <div class="muted">Email: {{ company['email'] }}</div>
+    {% endif %}
+  </div>
+
+  <div style="text-align:right;">
+    <img src="{{ company['logo_url'] or url_for('static', filename='aksingh-logo.png') }}" alt="Logo"
+      style="max-height:60px; max-width:120px; margin-bottom:.25rem;" />
+    <div class="muted">Invoice Date (IST): {{ invoice['created_at']|format_datetime }}</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Header Buttons -->
+<header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;"
+  class="no-print">
+  <div>
+    <h1>
+      {% if invoice_type == 'purchase' %}Purchase Invoice{% elif invoice_type == 'sale' %}Sale Invoice{% else
+      %}Invoice{% endif %}
+      #{{ invoice["id"] }}
+    </h1>
+    <p class="muted">Created at {{ invoice["created_at"]|format_datetime }}</p>
+  </div>
+
+  <div style="display:flex; gap:0.5rem;">
+    {% if invoice_type == 'purchase' %}
+    <a href="{{ url_for('list_purchase_invoices') }}" class="btn btn-secondary">Back</a>
+    {% elif invoice_type == 'sale' %}
+    <a href="{{ url_for('list_sale_invoices') }}" class="btn btn-secondary">Back</a>
+    {% else %}
+    <a href="{{ url_for('list_invoices') }}" class="btn btn-secondary">Back</a>
+    {% endif %}
+    <a href="{{ url_for('new_invoice', mode='purchase') }}" class="btn btn-secondary">New Purchase</a>
+    <a href="{{ url_for('new_invoice', mode='sale') }}" class="btn btn-secondary">New Sale</a>
+  </div>
+</header>
+
+<!-- Party Details -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; gap:1rem;">
+    {% if invoice_type != 'sale' %}
+    <div style="flex:1;">
+      <h3>Supplier</h3>
+      <div class="muted">{{ invoice["supplier_name"] }}</div>
+      {% if invoice["supplier_gstin"] %}
+      <div class="muted">GSTIN: {{ invoice["supplier_gstin"] }}</div>
+      {% endif %}
+      {% if invoice["supplier_address"] %}
+      <div class="muted" style="white-space:pre-line; margin-top:.25rem;">{{ invoice["supplier_address"] }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if invoice_type != 'purchase' %}
+    <div style="flex:1;">
+      <h3>Customer</h3>
+      <div class="muted">{{ invoice["customer_name"] }}</div>
+      {% if invoice["customer_gstin"] %}
+      <div class="muted">GSTIN: {{ invoice["customer_gstin"] }}</div>
+      {% endif %}
+      {% if invoice["customer_address"] %}
+      <div class="muted" style="white-space:pre-line; margin-top:.25rem;">{{ invoice["customer_address"] }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Items Table -->
+<div class="card">
+  <h2>Items</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:2rem;">#</th>
+        <th>Description</th>
+        <th>HSN/SAC</th>
+        <th style="width:4rem;">
+          {% if invoice_type == 'purchase' %}Qty Purchased{% elif invoice_type == 'sale' %}Qty Sold{% else %}Qty{%
+          endif %}
+        </th>
+        <th style="width:6rem;">MRP</th>
+        <th style="width:6rem;">Discount</th>
+        <th style="width:6rem;">Rate</th>
+        <th style="width:7rem;">Amount</th>
+        <th style="width:6rem;">Type</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ item["description"] }}</td>
+        <td>{{ item["hsn"] }}</td>
+        <td>{{ item["qty"] }}</td>
+        <td>₹{{ '%.2f'|format(item["mrp"] or 0) }}</td>
+        <td>₹{{ '%.2f'|format(item["discount"] or 0) }}</td>
+        <td>₹{{ '%.2f'|format(item["rate"]) }}</td>
+        <td>₹{{ '%.2f'|format(item["amount"]) }}</td>
+        <td>{{ item["type"].title() }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Totals -->
+  <div style="display:flex; justify-content:flex-end; margin-top:1rem;">
+    <div style="width:240px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+        <span>Subtotal</span>
+        <span>₹{{ '%.2f'|format(invoice["subtotal"]) }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+        <span>GST @ 18%</span>
+        <span>₹{{ '%.2f'|format(invoice["gst"]) }}</span>
+      </div>
+      <div style="border-top:1px solid #111827; padding-top:0.5rem; display:flex; justify-content:space-between; font-weight:600;">
+        <span>Total</span>
+        <span>₹{{ '%.2f'|format(invoice["total"]) }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

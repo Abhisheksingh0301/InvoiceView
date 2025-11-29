@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GST Invoice Billing - Flask + SQLite</title>
+    <style>
+      body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 0; background: #0f172a; color: #e5e7eb; }
+      .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+      h1, h2, h3 { margin: 0 0 .5rem; }
+      .card { background: #020617; border: 1px solid #1f2937; border-radius: .75rem; padding: 1rem; margin-bottom: 1rem; }
+      label { display: block; font-size: .75rem; margin-bottom: .25rem; color: #9ca3af; }
+      input, textarea, select { width: 100%; padding: .4rem .5rem; border-radius: .375rem; border: 1px solid #374151; background: #020617; color: #e5e7eb; font-size: .8rem; }
+      input:focus, textarea:focus, select:focus { outline: none; border-color: #22c55e; }
+      textarea { resize: vertical; }
+      .grid { display: grid; gap: .75rem; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: 3fr 1.5fr 1fr 1.5fr; }
+      table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+      th, td { padding: .4rem .35rem; border-bottom: 1px solid #111827; text-align: left; }
+      th { background: #111827; color: #d1d5db; font-weight: 500; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; padding: .4rem .75rem; border-radius: .375rem; border: none; cursor: pointer; font-size: .8rem; font-weight: 500; }
+      .btn-primary { background: #22c55e; color: #022c22; }
+      .btn-secondary { background: transparent; color: #e5e7eb; border: 1px solid #374151; }
+      .btn-danger { background: #f97373; color: #111827; }
+      .btn + .btn { margin-left: .25rem; }
+      .items-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+      .muted { font-size: .7rem; color: #9ca3af; }
+      .totals { margin-top: .5rem; font-size: .8rem; }
+      .totals-row { display: flex; justify-content: space-between; margin-top: .2rem; }
+      a { color: #38bdf8; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+<header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+  <div>
+    <h1>GST Invoice Billing</h1>
+    <p class="muted">Flask app using SQLite to store invoices.</p>
+  </div>
+  <nav style="display:flex; gap:0.5rem;">
+    <a href="{{ url_for('manage_suppliers') }}" class="btn btn-secondary">Suppliers</a>
+    <a href="{{ url_for('manage_customers') }}" class="btn btn-secondary">Customers</a>
+    <a href="{{ url_for('new_invoice', mode='purchase') }}" class="btn btn-secondary">New Purchase</a>
+    <a href="{{ url_for('new_invoice', mode='sale') }}" class="btn btn-secondary">New Sale</a>
+    <a href="{{ url_for('list_invoices') }}" class="btn btn-secondary">Invoices</a>
+  </nav>
+</header>
